@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElétricoCRM</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f; --surface:#0f1119; --surface2:#171b26; --border:#1e2333;
+  --accent:#f5a623; --accent2:#3b82f6; --accent3:#10b981;
+  --danger:#ef4444; --text:#e8eaf0; --muted:#5a6070;
+  --success:#10b981; --warning:#f5a623;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+
+/* LOGIN */
+#login-screen{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;align-items:center;justify-content:center;}
+.login-box{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:40px 36px;width:380px;max-width:95vw;text-align:center;animation:fadeUp 0.4s ease;}
+.login-logo{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;margin-bottom:4px;}
+.login-logo span{background:linear-gradient(135deg,#f5a623,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.login-sub{font-size:12px;color:var(--muted);margin-bottom:28px;}
+.login-error{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);border-radius:8px;padding:10px;font-size:13px;margin-bottom:16px;display:none;}
+.login-ok{font-size:13px;color:var(--success);margin-top:16px;display:none;}
+
+/* SIDEBAR */
+.sidebar{width:220px;min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100;}
+.logo{padding:22px 20px;border-bottom:1px solid var(--border);}
+.logo-top{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px;}
+.logo-name{background:linear-gradient(135deg,#f5a623,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+.logo-user{font-size:11px;color:var(--accent);margin-top:2px;}
+.nav{padding:12px 10px;flex:1;}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:12px 10px 5px;}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all 0.2s;margin-bottom:2px;}
+.nav-item:hover{background:var(--surface2);color:var(--text);}
+.nav-item.active{background:rgba(245,166,35,0.12);color:var(--accent);}
+.nav-logout{padding:16px 20px;border-top:1px solid var(--border);}
+
+/* MAIN */
+.main{margin-left:220px;flex:1;padding:26px 30px;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp 0.3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.page-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.page-title .hl{color:var(--accent);}
+
+/* BUTTONS */
+.btn{padding:8px 16px;border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;font-weight:500;transition:all 0.2s;}
+.btn-primary{background:linear-gradient(135deg,#f5a623,#f97316);color:#000;font-weight:700;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(245,166,35,0.3);}
+.btn-blue{background:rgba(59,130,246,0.15);color:var(--accent2);border:1px solid rgba(59,130,246,0.3);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px;}
+.btn-danger{background:rgba(239,68,68,0.1);color:var(--danger);border:1px solid rgba(239,68,68,0.2);}
+.btn-edit{background:rgba(59,130,246,0.1);color:var(--accent2);border:1px solid rgba(59,130,246,0.2);}
+.btn-logout{width:100%;background:rgba(239,68,68,0.08);color:var(--danger);border:1px solid rgba(239,68,68,0.2);border-radius:8px;padding:9px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-logout:hover{background:rgba(239,68,68,0.18);}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;position:relative;overflow:hidden;}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.stat-card:nth-child(1)::after{background:linear-gradient(90deg,#f5a623,#f97316);}
+.stat-card:nth-child(2)::after{background:linear-gradient(90deg,#3b82f6,#6366f1);}
+.stat-card:nth-child(3)::after{background:linear-gradient(90deg,#10b981,#059669);}
+.stat-card:nth-child(4)::after{background:linear-gradient(90deg,#f76a8a,#e11d48);}
+.stat-icon{font-size:22px;margin-bottom:6px;}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;}
+.stat-value{font-family:'Syne',sans-serif;font-size:24px;font-weight:700;}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* FILTROS */
+.filtros-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.search-input{flex:1;min-width:180px;padding:9px 13px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;}
+.search-input:focus{border-color:var(--accent);}
+.filter-select{padding:9px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;outline:none;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.filter-select:focus{border-color:var(--accent);}
+.filter-select option{background:var(--surface2);}
+.filtros-count{font-size:12px;color:var(--muted);white-space:nowrap;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:12px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.015);}
+
+/* ID */
+.id-badge{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:10px;color:var(--muted);font-family:monospace;letter-spacing:0.5px;}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;}
+.badge-orange{background:rgba(245,166,35,0.12);color:var(--warning);}
+.badge-blue{background:rgba(59,130,246,0.12);color:var(--accent2);}
+.badge-green{background:rgba(16,185,129,0.12);color:var(--success);}
+.badge-red{background:rgba(239,68,68,0.12);color:var(--danger);}
+.badge-purple{background:rgba(139,92,246,0.12);color:#a78bfa;}
+
+/* AVATAR */
+.avatar{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-right:7px;vertical-align:middle;flex-shrink:0;}
+
+/* FUNIL */
+.funil-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.funil-col{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;min-height:280px;}
+.funil-col-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.funil-col-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;}
+.funil-col-count{background:var(--surface2);border-radius:20px;padding:2px 7px;font-size:10px;color:var(--muted);}
+.funil-bar{height:3px;border-radius:2px;margin:8px 0 10px;}
+.funil-total{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.deal-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:11px;margin-bottom:7px;transition:all 0.2s;}
+.deal-card:hover{border-color:var(--accent);}
+.deal-id{font-size:10px;color:var(--muted);font-family:monospace;margin-bottom:3px;}
+.deal-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.deal-val{font-size:13px;font-weight:700;color:var(--accent);}
+.deal-client{font-size:11px;color:var(--muted);margin-top:3px;}
+.deal-actions{display:flex;gap:5px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap;}
+
+/* MATERIAIS */
+.mat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.mat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;align-items:flex-start;gap:10px;}
+.mat-card.mat-low{border-color:rgba(239,68,68,0.4);}
+.mat-icon{font-size:24px;flex-shrink:0;}
+.mat-info{flex:1;}
+.mat-id{font-size:10px;color:var(--muted);font-family:monospace;}
+.mat-name{font-size:13px;font-weight:600;margin:2px 0;}
+.mat-qty{font-size:12px;color:var(--muted);}
+.mat-price{font-size:13px;color:var(--accent);font-weight:600;}
+.mat-actions{display:flex;gap:5px;margin-top:8px;}
+
+/* SERVIÇOS */
+.servico-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;}
+.servico-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.servico-id{font-size:10px;color:var(--muted);font-family:monospace;margin-bottom:3px;}
+.servico-title{font-size:14px;font-weight:600;}
+.servico-meta{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap;margin-top:5px;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;animation:fadeUp 0.2s ease;}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.form-group{margin-bottom:13px;}
+.form-label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.form-input:focus{border-color:var(--accent);}
+select.form-input option{background:var(--surface2);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+
+/* ACTIVITY */
+.activity-item{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);}
+.activity-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+.activity-text{font-size:13px;}
+.activity-time{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--muted);}
+.empty-icon{font-size:34px;margin-bottom:8px;}
+
+.tag{display:inline-block;background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--muted);margin-right:3px;}
+
+@media(max-width:768px){
+  .sidebar{width:52px;}
+  .logo-name,.logo-sub,.logo-user,.nav-item span,.nav-section{display:none;}
+  .main{margin-left:52px;padding:14px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .funil-wrap{grid-template-columns:repeat(2,1fr);}
+  .mat-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">⚡ <span>ElétricoCRM</span></div>
+    <div class="login-sub">Sistema de Gestão para Eletricistas</div>
+    <div class="login-error" id="login-erro">❌ Usuário ou senha incorretos!</div>
+    <div class="form-group" style="text-align:left">
+      <label class="form-label">Usuário</label>
+      <input class="form-input" id="l-user" placeholder="seu usuário" autocomplete="username">
+    </div>
+    <div class="form-group" style="text-align:left;margin-bottom:20px">
+      <label class="form-label">Senha</label>
+      <input class="form-input" id="l-pass" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')fazerLogin()">
+    </div>
+    <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px" onclick="fazerLogin()">Entrar no Sistema</button>
+    <div class="login-ok" id="login-ok"></div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-top"><span>⚡</span><span class="logo-name">ElétricoCRM</span></div>
+    <div class="logo-sub">Gestão Elétrica</div>
+    <div class="logo-user" id="sidebar-user"></div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Principal</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">📊 <span>Dashboard</span></div>
+    <div class="nav-item" onclick="showPage('clientes',this)">👷 <span>Clientes</span></div>
+    <div class="nav-item" onclick="showPage('funil',this)">🎯 <span>Funil de Vendas</span></div>
+    <div class="nav-section">Operação</div>
+    <div class="nav-item" onclick="showPage('orcamentos',this)">📋 <span>Orçamentos</span></div>
+    <div class="nav-item" onclick="showPage('servicos',this)">🔧 <span>Serviços</span></div>
+    <div class="nav-item" onclick="showPage('materiais',this)">🪛 <span>Materiais</span></div>
+    <div class="nav-section">Histórico</div>
+    <div class="nav-item" onclick="showPage('atividades',this)">⚡ <span>Atividades</span></div>
+  </nav>
+  <div class="nav-logout"><button class="btn-logout" onclick="fazerLogout()">🚪 Sair</button></div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div class="page-title">Dashboard <span class="hl">⚡</span></div>
+      <div id="dash-date" style="font-size:12px;color:var(--muted)"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-icon">👷</div><div class="stat-label">Clientes</div><div class="stat-value" id="s-clientes">0</div><div class="stat-sub">cadastrados</div></div>
+      <div class="stat-card"><div class="stat-icon">🎯</div><div class="stat-label">No Funil</div><div class="stat-value" id="s-funil">0</div><div class="stat-sub">negócios ativos</div></div>
+      <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Fechados</div><div class="stat-value" id="s-fechados">0</div><div class="stat-sub" id="s-fechados-val">R$ 0</div></div>
+      <div class="stat-card"><div class="stat-icon">🪛</div><div class="stat-label">Materiais</div><div class="stat-value" id="s-materiais">0</div><div class="stat-sub">itens</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px">
+      <div class="card">
+        <div style="font-family:Syne,sans-serif;font-weight:700;margin-bottom:14px;">Funil Resumo</div>
+        <div id="dash-funil"></div>
+      </div>
+      <div class="card">
+        <div style="font-family:Syne,sans-serif;font-weight:700;margin-bottom:14px;">Atividade Recente</div>
+        <div id="dash-atividade"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENTES -->
+  <div class="page" id="page-clientes">
+    <div class="page-header">
+      <div class="page-title">Clientes</div>
+      <button class="btn btn-primary" onclick="abrirNovo('cliente')">+ Novo Cliente</button>
+    </div>
+    <div class="filtros-bar">
+      <input class="search-input" id="f-cli-busca" placeholder="🔍  Buscar por nome, telefone, bairro ou ID..." oninput="renderClientes()">
+      <select class="filter-select" id="f-cli-tipo" onchange="renderClientes()">
+        <option value="">Todos os tipos</option>
+        <option>Residencial</option><option>Comercial</option><option>Industrial</option><option>Condomínio</option>
+      </select>
+      <select class="filter-select" id="f-cli-status" onchange="renderClientes()">
+        <option value="">Todos os status</option>
+        <option>Lead</option><option>Ativo</option><option>Recorrente</option><option>Inativo</option>
+      </select>
+      <span class="filtros-count" id="f-cli-count"></span>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Cliente</th><th>Telefone</th><th>Bairro/Cidade</th><th>Tipo</th><th>Status</th><th>Cadastro</th><th>Ações</th></tr></thead>
+          <tbody id="tb-clientes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- FUNIL -->
+  <div class="page" id="page-funil">
+    <div class="page-header">
+      <div class="page-title">Funil de Vendas</div>
+      <button class="btn btn-primary" onclick="abrirNovo('negocio')">+ Novo Negócio</button>
+    </div>
+    <div class="filtros-bar">
+      <input class="search-input" id="f-neg-busca" placeholder="🔍  Buscar negócio ou ID..." oninput="renderFunil()" style="max-width:300px">
+      <select class="filter-select" id="f-neg-tipo" onchange="renderFunil()">
+        <option value="">Todos os tipos</option>
+        <option>Instalação Elétrica</option><option>Manutenção</option><option>Quadro de Distribuição</option>
+        <option>Iluminação</option><option>Tomadas/Interruptores</option><option>SPDA/Aterramento</option><option>Outro</option>
+      </select>
+    </div>
+    <div class="funil-wrap" id="funil-board"></div>
+  </div>
+
+  <!-- ORÇAMENTOS -->
+  <div class="page" id="page-orcamentos">
+    <div class="page-header">
+      <div class="page-title">Orçamentos</div>
+      <button class="btn btn-primary" onclick="abrirNovo('orcamento')">+ Novo Orçamento</button>
+    </div>
+    <div class="filtros-bar">
+      <input class="search-input" id="f-orc-busca" placeholder="🔍  Buscar por descrição, cliente ou ID..." oninput="renderOrcamentos()">
+      <select class="filter-select" id="f-orc-status" onchange="renderOrcamentos()">
+        <option value="">Todos os status</option>
+        <option>Em elaboração</option><option>Enviado</option><option>Aprovado</option><option>Recusado</option>
+      </select>
+      <span class="filtros-count" id="f-orc-count"></span>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Descrição</th><th>Cliente</th><th>Mão de Obra</th><th>Materiais</th><th>Total</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+          <tbody id="tb-orcamentos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SERVIÇOS -->
+  <div class="page" id="page-servicos">
+    <div class="page-header">
+      <div class="page-title">Serviços Realizados</div>
+      <button class="btn btn-primary" onclick="abrirNovo('servico')">+ Novo Serviço</button>
+    </div>
+    <div class="filtros-bar">
+      <input class="search-input" id="f-srv-busca" placeholder="🔍  Buscar por descrição, cliente ou ID..." oninput="renderServicos()">
+      <span class="filtros-count" id="f-srv-count"></span>
+    </div>
+    <div id="lista-servicos"></div>
+  </div>
+
+  <!-- MATERIAIS -->
+  <div class="page" id="page-materiais">
+    <div class="page-header">
+      <div class="page-title">Materiais Elétricos</div>
+      <button class="btn btn-primary" onclick="abrirNovo('material')">+ Novo Material</button>
+    </div>
+    <div class="filtros-bar">
+      <input class="search-input" id="f-mat-busca" placeholder="🔍  Buscar material ou ID..." oninput="renderMateriais()">
+      <select class="filter-select" id="f-mat-cat" onchange="renderMateriais()">
+        <option value="">Todas as categorias</option>
+        <option>Fios e Cabos</option><option>Disjuntores</option><option>Tomadas/Interruptores</option>
+        <option>Iluminação</option><option>Quadros</option><option>Ferramentas</option><option>Outros</option>
+      </select>
+      <select class="filter-select" id="f-mat-estoque" onchange="renderMateriais()">
+        <option value="">Todo estoque</option>
+        <option value="baixo">⚠️ Estoque baixo</option>
+      </select>
+      <span class="filtros-count" id="f-mat-count"></span>
+    </div>
+    <div class="mat-grid" id="lista-materiais"></div>
+  </div>
+
+  <!-- ATIVIDADES -->
+  <div class="page" id="page-atividades">
+    <div class="page-header"><div class="page-title">Atividades</div></div>
+    <div class="card"><div id="lista-atividades"></div></div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-main">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+const USUARIOS=[{user:'admin',senha:'1801',nome:'Admin'},{user:'diretoria',senha:'1801',nome:'Diretoria'}];
+const ETAPAS=['Novo Contato','Visita Técnica','Cotação Enviada','Aprovado/Fechado'];
+const ETAPA_COR={'Novo Contato':'#3b82f6','Visita Técnica':'#f5a623','Cotação Enviada':'#a78bfa','Aprovado/Fechado':'#10b981'};
+const CAT_ICONS={'Fios e Cabos':'🔌','Disjuntores':'⚡','Tomadas/Interruptores':'🔲','Iluminação':'💡','Quadros':'📦','Ferramentas':'🔧','Outros':'🪛'};
+const CORES=['#f5a623','#3b82f6','#10b981','#f76a8a','#a78bfa','#60a5fa'];
+
+let db={clientes:[],negocios:[],orcamentos:[],servicos:[],materiais:[],atividades:[]};
+let usuarioAtual=null;
+let cnt={C:1,N:1,O:1,S:1,M:1};
+
+function cor(s){let h=0;for(let c of s)h+=c.charCodeAt(0);return CORES[h%CORES.length];}
+function ini(n){return n.split(' ').map(p=>p[0]).join('').substring(0,2).toUpperCase();}
+function moeda(v){return 'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2});}
+function fmtD(d){if(!d)return '-';const p=d.split('-');return `${p[2]}/${p[1]}/${p[0]}`;}
+function hoje(){return new Date().toISOString().split('T')[0];}
+function hora(){return new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});}
+function dataEx(){return new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function genId(p){return `${p}-${String(cnt[p]++).padStart(4,'0')}`;}
+function log(txt){db.atividades.unshift({txt,hora:hora(),data:new Date().toLocaleDateString('pt-BR'),user:usuarioAtual?.nome||''});renderAtividades();renderDash();}
+
+// LOGIN
+function fazerLogin(){
+  const u=document.getElementById('l-user').value.trim().toLowerCase();
+  const s=document.getElementById('l-pass').value;
+  const f=USUARIOS.find(x=>x.user===u&&x.senha===s);
+  if(!f){document.getElementById('login-erro').style.display='block';document.getElementById('l-pass').value='';return;}
+  usuarioAtual=f;
+  document.getElementById('login-erro').style.display='none';
+  const ok=document.getElementById('login-ok');
+  ok.style.display='block';ok.textContent=`✅ Bem-vindo, ${f.nome}! Entrando...`;
+  document.getElementById('sidebar-user').textContent=`👤 ${f.nome}`;
+  setTimeout(()=>{document.getElementById('login-screen').style.display='none';renderDash();},700);
+}
+function fazerLogout(){
+  if(!confirm('Deseja sair?'))return;
+  usuarioAtual=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('l-user').value='';document.getElementById('l-pass').value='';
+  document.getElementById('login-ok').style.display='none';
+}
+
+// NAV
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');el.classList.add('active');
+  const fn={funil:renderFunil,clientes:renderClientes,orcamentos:renderOrcamentos,servicos:renderServicos,materiais:renderMateriais,atividades:renderAtividades,dashboard:renderDash};
+  if(fn[id])fn[id]();
+}
+
+// MODAL
+function abrirModal(html){document.getElementById('modal-content').innerHTML=html;document.getElementById('modal-main').classList.add('open');}
+function fecharModal(){document.getElementById('modal-main').classList.remove('open');}
+document.getElementById('modal-main').addEventListener('click',e=>{if(e.target===document.getElementById('modal-main'))fecharModal();});
+
+function abrirNovo(t){abrirModal({cliente:formCliente,negocio:formNegocio,orcamento:formOrcamento,servico:formServico,material:formMaterial}[t](null));}
+function abrirEditar(t,id){
+  const src={cliente:db.clientes,negocio:db.negocios,orcamento:db.orcamentos,servico:db.servicos,material:db.materiais};
+  const item=src[t]?.find(x=>x.id===id);
+  if(item)abrirModal({cliente:formCliente,negocio:formNegocio,orcamento:formOrcamento,servico:formServico,material:formMaterial}[t](item));
+}
+
+function clienteOpts(sel){
+  return db.clientes.length?db.clientes.map(c=>`<option value="${c.id}"${sel===c.id?' selected':''}>${c.nome}</option>`).join(''):'<option>Cadastre um cliente primeiro</option>';
+}
+
+// ---- CLIENTES ----
+function formCliente(c){
+  const e=!!c;
+  return `<div class="modal-title">👷 ${e?'Editar':'Novo'} Cliente${e?` <span class="id-badge">${c.cid}</span>`:''}</div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="c-nome" value="${e?c.nome:''}" placeholder="Nome completo"></div>
+    <div class="form-group"><label class="form-label">Telefone</label><input class="form-input" id="c-tel" value="${e?c.tel||'':''}" placeholder="(00) 00000-0000"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Bairro</label><input class="form-input" id="c-bairro" value="${e?c.bairro||'':''}" placeholder="Bairro"></div>
+    <div class="form-group"><label class="form-label">Cidade</label><input class="form-input" id="c-cidade" value="${e?c.cidade||'':''}" placeholder="Cidade"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-input" id="c-tipo">${['Residencial','Comercial','Industrial','Condomínio'].map(o=>`<option${e&&c.tipo===o?' selected':''}>${o}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="c-status">${['Lead','Ativo','Recorrente','Inativo'].map(o=>`<option${e&&c.status===o?' selected':''}>${o}</option>`).join('')}</select></div>
+  </div>
+  <div class="form-group"><label class="form-label">Observações</label><textarea class="form-input" id="c-obs" rows="2">${e?c.obs||'':''}</textarea></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarCliente('${e?c.id:'null'}')">${e?'Salvar Alterações':'Cadastrar'}</button>
+  </div>`;
+}
+function salvarCliente(eid){
+  const nome=document.getElementById('c-nome').value.trim();if(!nome){alert('Informe o nome!');return;}
+  if(eid!=='null'){
+    const c=db.clientes.find(x=>x.id===eid);
+    Object.assign(c,{nome,tel:document.getElementById('c-tel').value,bairro:document.getElementById('c-bairro').value,cidade:document.getElementById('c-cidade').value,tipo:document.getElementById('c-tipo').value,status:document.getElementById('c-status').value,obs:document.getElementById('c-obs').value});
+    log(`Cliente <strong>${nome}</strong> (${c.cid}) editado`);
+  } else {
+    const cid=genId('C');
+    db.clientes.unshift({id:Date.now().toString(),cid,nome,tel:document.getElementById('c-tel').value,bairro:document.getElementById('c-bairro').value,cidade:document.getElementById('c-cidade').value,tipo:document.getElementById('c-tipo').value,status:document.getElementById('c-status').value,obs:document.getElementById('c-obs').value,data:hoje()});
+    log(`Cliente <strong>${nome}</strong> cadastrado`);
+  }
+  fecharModal();renderClientes();renderDash();
+}
+function delCliente(id){if(!confirm('Remover?'))return;const c=db.clientes.find(x=>x.id===id);db.clientes=db.clientes.filter(x=>x.id!==id);log(`Cliente <strong>${c.nome}</strong> removido`);renderClientes();renderDash();}
+function renderClientes(){
+  const q=(document.getElementById('f-cli-busca')?.value||'').toLowerCase();
+  const ft=document.getElementById('f-cli-tipo')?.value||'';
+  const fs=document.getElementById('f-cli-status')?.value||'';
+  const lista=db.clientes.filter(c=>(!q||c.nome.toLowerCase().includes(q)||(c.tel||'').includes(q)||(c.bairro||'').toLowerCase().includes(q)||c.cid.toLowerCase().includes(q))&&(!ft||c.tipo===ft)&&(!fs||c.status===fs));
+  const ec=document.getElementById('f-cli-count');if(ec)ec.textContent=`${lista.length} resultado${lista.length!==1?'s':''}`;
+  const sb={Lead:'badge-blue',Ativo:'badge-green',Recorrente:'badge-orange',Inativo:'badge-red'};
+  const tb=document.getElementById('tb-clientes');
+  if(!lista.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty"><div class="empty-icon">👷</div>Nenhum resultado</div></td></tr>`;return;}
+  tb.innerHTML=lista.map(c=>`<tr>
+    <td><span class="id-badge">${c.cid}</span></td>
+    <td><span class="avatar" style="background:${cor(c.nome)}22;color:${cor(c.nome)}">${ini(c.nome)}</span>${c.nome}</td>
+    <td style="color:var(--muted)">${c.tel||'-'}</td>
+    <td style="color:var(--muted)">${[c.bairro,c.cidade].filter(Boolean).join(', ')||'-'}</td>
+    <td><span class="tag">${c.tipo}</span></td>
+    <td><span class="badge ${sb[c.status]||'badge-blue'}">${c.status}</span></td>
+    <td style="color:var(--muted)">${fmtD(c.data)}</td>
+    <td><div style="display:flex;gap:5px"><button class="btn btn-sm btn-edit" onclick="abrirEditar('cliente','${c.id}')">✏️ Editar</button><button class="btn btn-sm btn-danger" onclick="delCliente('${c.id}')">✕</button></div></td>
+  </tr>`).join('');
+}
+
+// ---- NEGÓCIOS ----
+function formNegocio(n){
+  const e=!!n;
+  return `<div class="modal-title">🎯 ${e?'Editar':'Novo'} Negócio${e?` <span class="id-badge">${n.nid}</span>`:''}</div>
+  <div class="form-group"><label class="form-label">Descrição *</label><input class="form-input" id="n-desc" value="${e?n.desc:''}" placeholder="Ex: Instalação elétrica residencial"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Cliente</label><select class="form-input" id="n-cliente">${clienteOpts(e?n.clienteId:'')}</select></div>
+    <div class="form-group"><label class="form-label">Valor Estimado (R$)</label><input class="form-input" id="n-valor" type="number" value="${e?n.valor:''}" placeholder="0,00"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Etapa</label><select class="form-input" id="n-etapa">${ETAPAS.map(et=>`<option${e&&n.etapa===et?' selected':''}>${et}</option>`).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Previsão</label><input class="form-input" id="n-data" type="date" value="${e?n.data||'':''}"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Tipo de Serviço</label><select class="form-input" id="n-tipo">${['Instalação Elétrica','Manutenção','Quadro de Distribuição','Iluminação','Tomadas/Interruptores','SPDA/Aterramento','Outro'].map(o=>`<option${e&&n.tipo===o?' selected':''}>${o}</option>`).join('')}</select></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarNegocio('${e?n.id:'null'}')">${e?'Salvar Alterações':'Adicionar'}</button>
+  </div>`;
+}
+function salvarNegocio(eid){
+  const desc=document.getElementById('n-desc').value.trim();if(!desc){alert('Informe a descrição!');return;}
+  const cid=document.getElementById('n-cliente').value;
+  const cl=db.clientes.find(c=>c.id===cid);
+  if(eid!=='null'){
+    const n=db.negocios.find(x=>x.id===eid);
+    Object.assign(n,{desc,clienteId:cid,clienteNome:cl?cl.nome:'Sem cliente',valor:document.getElementById('n-valor').value||0,etapa:document.getElementById('n-etapa').value,tipo:document.getElementById('n-tipo').value,data:document.getElementById('n-data').value});
+    log(`Negócio <strong>${desc}</strong> (${n.nid}) editado`);
+  } else {
+    const nid=genId('N');
+    db.negocios.unshift({id:Date.now().toString(),nid,desc,clienteId:cid||null,clienteNome:cl?cl.nome:'Sem cliente',valor:document.getElementById('n-valor').value||0,etapa:document.getElementById('n-etapa').value,tipo:document.getElementById('n-tipo').value,data:document.getElementById('n-data').value});
+    log(`Negócio <strong>${desc}</strong> adicionado ao funil`);
+  }
+  fecharModal();renderFunil();renderDash();
+}
+function moverEtapa(id,dir){
+  const n=db.negocios.find(x=>x.id===id);if(!n)return;
+  const idx=ETAPAS.indexOf(n.etapa);const ni=idx+dir;if(ni<0||ni>=ETAPAS.length)return;
+  n.etapa=ETAPAS[ni];log(`<strong>${n.desc}</strong> → ${n.etapa}`);renderFunil();renderDash();
+}
+function delNegocio(id){if(!confirm('Remover?'))return;const n=db.negocios.find(x=>x.id===id);db.negocios=db.negocios.filter(x=>x.id!==id);log(`Negócio <strong>${n.desc}</strong> removido`);renderFunil();renderDash();}
+function renderFunil(){
+  const q=(document.getElementById('f-neg-busca')?.value||'').toLowerCase();
+  const ft=document.getElementById('f-neg-tipo')?.value||'';
+  document.getElementById('funil-board').innerHTML=ETAPAS.map((et,i)=>{
+    const deals=db.negocios.filter(n=>n.etapa===et&&(!q||n.desc.toLowerCase().includes(q)||n.clienteNome.toLowerCase().includes(q)||n.nid.toLowerCase().includes(q))&&(!ft||n.tipo===ft));
+    const total=deals.reduce((s,d)=>s+Number(d.valor),0);const c=ETAPA_COR[et];
+    return `<div class="funil-col">
+      <div class="funil-col-header"><div class="funil-col-title" style="color:${c}">${et}</div><div class="funil-col-count">${deals.length}</div></div>
+      <div class="funil-bar" style="background:${c}"></div>
+      <div class="funil-total">${total>0?moeda(total):'—'}</div>
+      ${deals.length?deals.map(d=>`<div class="deal-card">
+        <div class="deal-id">${d.nid}</div>
+        <div class="deal-title">${d.desc}</div>
+        <div class="deal-val">${d.valor>0?moeda(d.valor):'—'}</div>
+        <div class="deal-client">👤 ${d.clienteNome}</div>
+        <div class="deal-client">🔧 ${d.tipo}</div>
+        ${d.data?`<div class="deal-client">📅 ${fmtD(d.data)}</div>`:''}
+        <div class="deal-actions">
+          ${i>0?`<button class="btn btn-sm btn-ghost" onclick="moverEtapa('${d.id}',-1)" title="Voltar etapa">◀</button>`:''}
+          ${i<3?`<button class="btn btn-sm btn-blue" onclick="moverEtapa('${d.id}',1)" title="Avançar etapa">▶</button>`:''}
+          <button class="btn btn-sm btn-edit" onclick="abrirEditar('negocio','${d.id}')">✏️</button>
+          <button class="btn btn-sm btn-danger" onclick="delNegocio('${d.id}')">✕</button>
+        </div>
+      </div>`).join(''):`<div style="font-size:12px;color:var(--muted);text-align:center;padding:18px 0">Nenhum negócio</div>`}
+    </div>`;
+  }).join('');
+}
+
+// ---- ORÇAMENTOS ----
+function formOrcamento(o){
+  const e=!!o;
+  return `<div class="modal-title">📋 ${e?'Editar':'Novo'} Orçamento${e?` <span class="id-badge">${o.oid}</span>`:''}</div>
+  <div class="form-group"><label class="form-label">Descrição *</label><input class="form-input" id="o-desc" value="${e?o.desc:''}" placeholder="Descrição do serviço"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Cliente</label><select class="form-input" id="o-cliente">${clienteOpts(e?o.clienteId:'')}</select></div>
+    <div class="form-group"><label class="form-label">Status</label><select class="form-input" id="o-status">${['Em elaboração','Enviado','Aprovado','Recusado'].map(s=>`<option${e&&o.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Mão de Obra (R$)</label><input class="form-input" id="o-mdo" type="number" value="${e?o.mdo:''}" placeholder="0,00" oninput="calcTotal()"></div>
+    <div class="form-group"><label class="form-label">Materiais (R$)</label><input class="form-input" id="o-mat" type="number" value="${e?o.mat:''}" placeholder="0,00" oninput="calcTotal()"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Total (R$)</label><input class="form-input" id="o-total" value="${e?o.total.toLocaleString('pt-BR',{minimumFractionDigits:2}):''}" readonly style="color:var(--accent);font-weight:700;"></div>
+  <div class="form-group"><label class="form-label">Observações</label><textarea class="form-input" id="o-obs" rows="2">${e?o.obs||'':''}</textarea></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarOrcamento('${e?o.id:'null'}')">${e?'Salvar Alterações':'Criar'}</button>
+  </div>`;
+}
+function calcTotal(){
+  const mdo=Number(document.getElementById('o-mdo')?.value||0);
+  const mat=Number(document.getElementById('o-mat')?.value||0);
+  const el=document.getElementById('o-total');if(el)el.value=(mdo+mat).toLocaleString('pt-BR',{minimumFractionDigits:2});
+}
+function salvarOrcamento(eid){
+  const desc=document.getElementById('o-desc').value.trim();if(!desc){alert('Informe a descrição!');return;}
+  const cid=document.getElementById('o-cliente').value;const cl=db.clientes.find(c=>c.id===cid);
+  const mdo=Number(document.getElementById('o-mdo').value||0);const mat=Number(document.getElementById('o-mat').value||0);
+  if(eid!=='null'){
+    const o=db.orcamentos.find(x=>x.id===eid);
+    Object.assign(o,{desc,clienteId:cid,clienteNome:cl?cl.nome:'Sem cliente',mdo,mat,total:mdo+mat,status:document.getElementById('o-status').value,obs:document.getElementById('o-obs').value});
+    log(`Orçamento <strong>${desc}</strong> (${o.oid}) editado`);
+  } else {
+    const oid=genId('O');
+    db.orcamentos.unshift({id:Date.now().toString(),oid,desc,clienteId:cid||null,clienteNome:cl?cl.nome:'Sem cliente',mdo,mat,total:mdo+mat,status:document.getElementById('o-status').value,obs:document.getElementById('o-obs').value,data:hoje()});
+    log(`Orçamento <strong>${desc}</strong> criado`);
+  }
+  fecharModal();renderOrcamentos();renderDash();
+}
+function delOrcamento(id){if(!confirm('Remover?'))return;const o=db.orcamentos.find(x=>x.id===id);db.orcamentos=db.orcamentos.filter(x=>x.id!==id);log(`Orçamento <strong>${o.desc}</strong> removido`);renderOrcamentos();}
+function renderOrcamentos(){
+  const q=(document.getElementById('f-orc-busca')?.value||'').toLowerCase();
+  const fs=document.getElementById('f-orc-status')?.value||'';
+  const lista=db.orcamentos.filter(o=>(!q||o.desc.toLowerCase().includes(q)||o.clienteNome.toLowerCase().includes(q)||o.oid.toLowerCase().includes(q))&&(!fs||o.status===fs));
+  const ec=document.getElementById('f-orc-count');if(ec)ec.textContent=`${lista.length} resultado${lista.length!==1?'s':''}`;
+  const sb={'Em elaboração':'badge-orange','Enviado':'badge-blue','Aprovado':'badge-green','Recusado':'badge-red'};
+  const tb=document.getElementById('tb-orcamentos');
+  if(!lista.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="empty-icon">📋</div>Nenhum resultado</div></td></tr>`;return;}
+  tb.innerHTML=lista.map(o=>`<tr>
+    <td><span class="id-badge">${o.oid}</span></td>
+    <td><strong>${o.desc}</strong>${o.obs?`<br><span style="font-size:11px;color:var(--muted)">${o.obs}</span>`:''}</td>
+    <td>${o.clienteNome}</td>
+    <td style="color:var(--muted)">${moeda(o.mdo)}</td>
+    <td style="color:var(--muted)">${moeda(o.mat)}</td>
+    <td style="color:var(--accent);font-weight:700">${moeda(o.total)}</td>
+    <td><span class="badge ${sb[o.status]||'badge-blue'}">${o.status}</span></td>
+    <td style="color:var(--muted)">${fmtD(o.data)}</td>
+    <td><div style="display:flex;gap:5px"><button class="btn btn-sm btn-edit" onclick="abrirEditar('orcamento','${o.id}')">✏️ Editar</button><button class="btn btn-sm btn-danger" onclick="delOrcamento('${o.id}')">✕</button></div></td>
+  </tr>`).join('');
+}
+
+// ---- SERVIÇOS ----
+function formServico(s){
+  const e=!!s;
+  return `<div class="modal-title">🔧 ${e?'Editar':'Novo'} Serviço${e?` <span class="id-badge">${s.sid}</span>`:''}</div>
+  <div class="form-group"><label class="form-label">Descrição *</label><input class="form-input" id="sv-desc" value="${e?s.desc:''}" placeholder="Descrição do serviço realizado"></div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Cliente</label><select class="form-input" id="sv-cliente">${clienteOpts(e?s.clienteId:'')}</select></div>
+    <div class="form-group"><label class="form-label">Valor Cobrado (R$)</label><input class="form-input" id="sv-valor" type="number" value="${e?s.valor:''}" placeholder="0,00"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Data Execução</label><input class="form-input" id="sv-data" type="date" value="${e?s.data||'':''}"></div>
+    <div class="form-group"><label class="form-label">Duração</label><input class="form-input" id="sv-dur" value="${e?s.dur||'':''}" placeholder="Ex: 4 horas, 2 dias"></div>
+  </div>
+  <div class="form-group"><label class="form-label">Materiais Utilizados</label><input class="form-input" id="sv-mat" value="${e?s.mat||'':''}" placeholder="Ex: Fio 2.5mm, Disjuntor 20A..."></div>
+  <div class="form-group"><label class="form-label">Observações / Garantia</label><textarea class="form-input" id="sv-obs" rows="2">${e?s.obs||'':''}</textarea></div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarServico('${e?s.id:'null'}')">${e?'Salvar Alterações':'Registrar'}</button>
+  </div>`;
+}
+function salvarServico(eid){
+  const desc=document.getElementById('sv-desc').value.trim();if(!desc){alert('Informe a descrição!');return;}
+  const cid=document.getElementById('sv-cliente').value;const cl=db.clientes.find(c=>c.id===cid);
+  if(eid!=='null'){
+    const s=db.servicos.find(x=>x.id===eid);
+    Object.assign(s,{desc,clienteId:cid,clienteNome:cl?cl.nome:'Sem cliente',valor:document.getElementById('sv-valor').value||0,data:document.getElementById('sv-data').value,dur:document.getElementById('sv-dur').value,mat:document.getElementById('sv-mat').value,obs:document.getElementById('sv-obs').value});
+    log(`Serviço <strong>${desc}</strong> (${s.sid}) editado`);
+  } else {
+    const sid=genId('S');
+    db.servicos.unshift({id:Date.now().toString(),sid,desc,clienteId:cid||null,clienteNome:cl?cl.nome:'Sem cliente',valor:document.getElementById('sv-valor').value||0,data:document.getElementById('sv-data').value,dur:document.getElementById('sv-dur').value,mat:document.getElementById('sv-mat').value,obs:document.getElementById('sv-obs').value});
+    log(`Serviço <strong>${desc}</strong> registrado`);
+  }
+  fecharModal();renderServicos();renderDash();
+}
+function delServico(id){if(!confirm('Remover?'))return;const s=db.servicos.find(x=>x.id===id);db.servicos=db.servicos.filter(x=>x.id!==id);log(`Serviço <strong>${s.desc}</strong> removido`);renderServicos();}
+function renderServicos(){
+  const q=(document.getElementById('f-srv-busca')?.value||'').toLowerCase();
+  const lista=db.servicos.filter(s=>!q||s.desc.toLowerCase().includes(q)||s.clienteNome.toLowerCase().includes(q)||s.sid.toLowerCase().includes(q));
+  const ec=document.getElementById('f-srv-count');if(ec)ec.textContent=`${lista.length} resultado${lista.length!==1?'s':''}`;
+  const div=document.getElementById('lista-servicos');
+  if(!lista.length){div.innerHTML=`<div class="empty"><div class="empty-icon">🔧</div>Nenhum resultado</div>`;return;}
+  div.innerHTML=lista.map(s=>`<div class="servico-card">
+    <div class="servico-id">${s.sid}</div>
+    <div class="servico-header">
+      <div><div class="servico-title">🔧 ${s.desc}</div><div style="margin-top:4px"><span class="badge badge-green">${moeda(s.valor)}</span></div></div>
+      <div style="display:flex;gap:5px"><button class="btn btn-sm btn-edit" onclick="abrirEditar('servico','${s.id}')">✏️ Editar</button><button class="btn btn-sm btn-danger" onclick="delServico('${s.id}')">✕</button></div>
+    </div>
+    <div class="servico-meta"><span>👤 ${s.clienteNome}</span>${s.data?`<span>📅 ${fmtD(s.data)}</span>`:''}${s.dur?`<span>⏱ ${s.dur}</span>`:''}</div>
+    ${s.mat?`<div style="font-size:12px;color:var(--muted);margin-top:6px">🪛 ${s.mat}</div>`:''}
+    ${s.obs?`<div style="font-size:12px;color:var(--muted);margin-top:3px">📝 ${s.obs}</div>`:''}
+  </div>`).join('');
+}
+
+// ---- MATERIAIS ----
+function formMaterial(m){
+  const e=!!m;
+  return `<div class="modal-title">🪛 ${e?'Editar':'Novo'} Material${e?` <span class="id-badge">${m.mid}</span>`:''}</div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="mat-nome" value="${e?m.nome:''}" placeholder="Ex: Disjuntor 20A"></div>
+    <div class="form-group"><label class="form-label">Categoria</label><select class="form-input" id="mat-cat">${['Fios e Cabos','Disjuntores','Tomadas/Interruptores','Iluminação','Quadros','Ferramentas','Outros'].map(o=>`<option${e&&m.cat===o?' selected':''}>${o}</option>`).join('')}</select></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Qtd em Estoque</label><input class="form-input" id="mat-qty" type="number" value="${e?m.qty:''}" placeholder="0"></div>
+    <div class="form-group"><label class="form-label">Preço Unitário (R$)</label><input class="form-input" id="mat-preco" type="number" value="${e?m.preco:''}" placeholder="0,00"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-group"><label class="form-label">Fornecedor</label><input class="form-input" id="mat-forn" value="${e?m.forn||'':''}" placeholder="Nome do fornecedor"></div>
+    <div class="form-group"><label class="form-label">Qtd Mínima (Alerta)</label><input class="form-input" id="mat-min" type="number" value="${e?m.min:5}" placeholder="5"></div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" onclick="fecharModal()">Cancelar</button>
+    <button class="btn btn-primary" onclick="salvarMaterial('${e?m.id:'null'}')">${e?'Salvar Alterações':'Cadastrar'}</button>
+  </div>`;
+}
+function salvarMaterial(eid){
+  const nome=document.getElementById('mat-nome').value.trim();if(!nome){alert('Informe o nome!');return;}
+  if(eid!=='null'){
+    const m=db.materiais.find(x=>x.id===eid);
+    Object.assign(m,{nome,cat:document.getElementById('mat-cat').value,qty:Number(document.getElementById('mat-qty').value||0),preco:Number(document.getElementById('mat-preco').value||0),forn:document.getElementById('mat-forn').value,min:Number(document.getElementById('mat-min').value||5)});
+    log(`Material <strong>${nome}</strong> (${m.mid}) editado`);
+  } else {
+    const mid=genId('M');
+    db.materiais.unshift({id:Date.now().toString(),mid,nome,cat:document.getElementById('mat-cat').value,qty:Number(document.getElementById('mat-qty').value||0),preco:Number(document.getElementById('mat-preco').value||0),forn:document.getElementById('mat-forn').value,min:Number(document.getElementById('mat-min').value||5)});
+    log(`Material <strong>${nome}</strong> cadastrado`);
+  }
+  fecharModal();renderMateriais();renderDash();
+}
+function delMaterial(id){if(!confirm('Remover?'))return;const m=db.materiais.find(x=>x.id===id);db.materiais=db.materiais.filter(x=>x.id!==id);log(`Material <strong>${m.nome}</strong> removido`);renderMateriais();}
+function renderMateriais(){
+  const q=(document.getElementById('f-mat-busca')?.value||'').toLowerCase();
+  const fc=document.getElementById('f-mat-cat')?.value||'';
+  const fe=document.getElementById('f-mat-estoque')?.value||'';
+  const lista=db.materiais.filter(m=>(!q||m.nome.toLowerCase().includes(q)||m.mid.toLowerCase().includes(q))&&(!fc||m.cat===fc)&&(fe!=='baixo'||m.qty<=m.min));
+  const ec=document.getElementById('f-mat-count');if(ec)ec.textContent=`${lista.length} item${lista.length!==1?'s':''}`;
+  const div=document.getElementById('lista-materiais');
+  if(!lista.length){div.innerHTML=`<div style="grid-column:1/-1"><div class="empty"><div class="empty-icon">🪛</div>Nenhum resultado</div></div>`;return;}
+  div.innerHTML=lista.map(m=>`<div class="mat-card${m.qty<=m.min?' mat-low':''}">
+    <div class="mat-icon">${CAT_ICONS[m.cat]||'🪛'}</div>
+    <div class="mat-info">
+      <div class="mat-id">${m.mid}</div>
+      <div class="mat-name">${m.nome}</div>
+      <div class="mat-qty">${m.cat} · <strong>${m.qty}</strong> un${m.qty<=m.min?' ⚠️':''}</div>
+      ${m.preco?`<div class="mat-price">${moeda(m.preco)}/un</div>`:''}
+      ${m.forn?`<div style="font-size:11px;color:var(--muted);margin-top:2px">📦 ${m.forn}</div>`:''}
+      <div class="mat-actions">
+        <button class="btn btn-sm btn-edit" onclick="abrirEditar('material','${m.id}')">✏️ Editar</button>
+        <button class="btn btn-sm btn-danger" onclick="delMaterial('${m.id}')">✕</button>
+      </div>
+    </div>
+  </div>`).join('');
+}
+
+// ---- ATIVIDADES ----
+function renderAtividades(){
+  const el=document.getElementById('lista-atividades');
+  if(!db.atividades.length){el.innerHTML=`<div class="empty"><div class="empty-icon">⚡</div>Sem atividades</div>`;return;}
+  el.innerHTML=db.atividades.map(a=>`<div class="activity-item"><div class="activity-dot"></div><div><div class="activity-text">${a.txt}${a.user?` <span style="font-size:10px;color:var(--muted)">· ${a.user}</span>`:''}</div><div class="activity-time">${a.data} às ${a.hora}</div></div></div>`).join('');
+}
+
+// ---- DASHBOARD ----
+function renderDash(){
+  document.getElementById('dash-date').textContent=dataEx();
+  document.getElementById('s-clientes').textContent=db.clientes.length;
+  const ativos=db.negocios.filter(n=>n.etapa!=='Aprovado/Fechado');
+  document.getElementById('s-funil').textContent=ativos.length;
+  const fechados=db.negocios.filter(n=>n.etapa==='Aprovado/Fechado');
+  document.getElementById('s-fechados').textContent=fechados.length;
+  const tf=fechados.reduce((s,n)=>s+Number(n.valor),0);
+  document.getElementById('s-fechados-val').textContent=tf>0?moeda(tf):'R$ 0';
+  document.getElementById('s-materiais').textContent=db.materiais.length;
+
+  const df=document.getElementById('dash-funil');
+  if(!db.negocios.length){df.innerHTML=`<div class="empty" style="padding:16px"><div class="empty-icon">🎯</div>Funil vazio</div>`;}
+  else{df.innerHTML=ETAPAS.map(et=>{const cnt=db.negocios.filter(n=>n.etapa===et).length;const pct=db.negocios.length?Math.round(cnt/db.negocios.length*100):0;return`<div style="margin-bottom:11px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:${ETAPA_COR[et]}">${et}</span><span style="color:var(--muted)">${cnt}</span></div><div style="background:var(--surface2);border-radius:4px;height:5px"><div style="width:${pct}%;background:${ETAPA_COR[et]};height:5px;border-radius:4px;transition:width 0.5s"></div></div></div>`;}).join('');}
+
+  const da=document.getElementById('dash-atividade');
+  const ult=db.atividades.slice(0,6);
+  if(!ult.length){da.innerHTML=`<div class="empty" style="padding:16px"><div class="empty-icon">⚡</div>Sem atividades</div>`;}
+  else{da.innerHTML=ult.map(a=>`<div class="activity-item"><div class="activity-dot"></div><div><div class="activity-text" style="font-size:12px">${a.txt}</div><div class="activity-time">${a.hora}</div></div></div>`).join('');}
+}
+
+renderDash();renderFunil();
+</script>
+</body>
+</html>
